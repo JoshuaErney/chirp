@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.0.0 (unreleased)
+## 3.0.0 (2026-12-24)
 
 Versions 1.0.0 and 2.0.0 were releases of [Butterup](https://github.com/dgtlss/butterup), which Chirp is forked from.
 
