@@ -1,266 +1,402 @@
-const ANIM_DURATION = 300; // Must match CSS animation duration
+/*! Chirp | MIT License | https://github.com/JoshuaErney/chirp */
+(() => {
+    'use strict';
 
-const ICONS = {
-    success: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd"/></svg>',
-    error: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z" clip-rule="evenodd"/></svg>',
-    warning: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 10a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/></svg>',
-    info: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z" clip-rule="evenodd"/></svg>',
-    loading: '<svg class="animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"/></svg>',
-};
+    const EXIT_DURATION = 300; // Must match the chirp-fade-out duration in chirp.css
+    const MAX_TIMEOUT = 2 ** 31 - 1; // Longest delay setTimeout supports
+    const POSITIONS = ['top-right', 'top-center', 'top-left', 'bottom-right', 'bottom-center', 'bottom-left'];
 
-const el = (tag, cls, html, attrs = {}) => {
-    const node = document.createElement(tag);
-    if (cls) node.className = cls;
-    if (html) node.innerHTML = html;
-    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
-    return node;
-};
+    const ICONS = {
+        success: '<svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd"/></svg>',
+        error: '<svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z" clip-rule="evenodd"/></svg>',
+        warning: '<svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 10a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/></svg>',
+        info: '<svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z" clip-rule="evenodd"/></svg>',
+        loading: '<svg class="chirp-spinner" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle opacity="0.25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path opacity="0.75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"/></svg>',
+        close: '<svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>',
+    };
 
-const chirp = {
-    options: {
-        maxToasts: 5,
-        toastLife: 5000,
-        onToast: null, // Global callback fired when any toast is created
-        onDespawn: null, // Global callback fired when any toast is removed
-    },
+    const toasters = new Map(); // position -> { region, rack }
+    const toasts = new Map(); // toast ID -> state, oldest first
+    const liveRegions = {}; // Only used where ariaNotify() is missing
+    let lastId = 0;
+    let returnFocus = null; // Element focused before focus entered a toast
 
-    get currentToasts() {
-        return document.getElementById('chirpRack')?.children.length ?? 0;
-    },
+    /* ---------- Helpers ---------- */
 
-    // Internal dedup registry: maps `type::title` keys to active toast IDs
-    _dedupeMap: new Map(),
+    const el = (tag, className, attrs = {}) => {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
+        return node;
+    };
 
-    getRack(location, type) {
-        let toaster = document.getElementById('chirpToaster');
-        if (!toaster) {
-            toaster = el('div', `toaster ${location || 'top-right'}`, null, {
-                id: 'chirpToaster',
-                role: 'region',
-                'aria-label': 'Notifications',
-            });
+    const hasContent = value => value !== undefined && value !== null && value !== false && value !== '';
 
-            const rack = el('ol', 'rack', null, {
-                id: 'chirpRack',
-                'aria-live': type === 'error' ? 'assertive' : 'polite',
-                'aria-atomic': 'false',
-                'aria-relevant': 'additions',
-            });
+    // Runs a user callback. Errors still reach window.onerror and the console,
+    // but can't leave a toast half-created or half-removed.
+    const run = (callback, ...args) => {
+        if (typeof callback !== 'function') return;
+        try {
+            callback(...args);
+        } catch (error) {
+            queueMicrotask(() => { throw error; });
+        }
+    };
 
-            toaster.appendChild(rack);
-            document.body.appendChild(toaster);
+    const activeToasts = () => [...toasts.values()].filter(t => !t.closing && t.node.isConnected);
+
+    /* ---------- Screen reader announcements ---------- */
+
+    const announceInLiveRegion = (text, urgency) => {
+        let region = liveRegions[urgency];
+        if (!region?.isConnected) {
+            region = liveRegions[urgency] = el('div', 'chirp-sr-only', { 'aria-live': urgency });
+            document.body.appendChild(region);
+        }
+        // A live region must exist before its content changes, or nothing is announced
+        setTimeout(() => {
+            const entry = el('div');
+            entry.textContent = text;
+            region.appendChild(entry);
+            setTimeout(() => entry.remove(), 5000);
+        }, 100);
+    };
+
+    const announce = (text, urgent = false) => {
+        if (!text) return;
+        if (typeof document.ariaNotify === 'function') {
+            document.ariaNotify(text, { priority: urgent ? 'high' : 'normal' });
         } else {
-            toaster.className = `toaster ${location || 'top-right'}`;
-            const rack = document.getElementById('chirpRack');
-            rack.setAttribute('aria-live', type === 'error' ? 'assertive' : 'polite');
+            announceInLiveRegion(text, urgent ? 'assertive' : 'polite');
         }
-        return document.getElementById('chirpRack');
-    },
+    };
 
-    toast({ title, message, type, location, icon, theme, customIcon, dismissable,
-        onClick, onRender, onTimeout, customHTML, primaryButton, secondaryButton,
-        dedupe = false, progress = false }) {
+    const announceToast = t => {
+        const { type, primaryButton, secondaryButton } = t.options;
+        const parts = [...t.node.querySelectorAll('.chirp-title, .chirp-message')].map(n => n.textContent.trim());
+        if (primaryButton || secondaryButton) parts.push(chirp.options.labels.actions);
+        announce(parts.filter(Boolean).join('. '), type === 'error');
+    };
 
-        // Dedupe: if a toast with the same type + title exists, update it instead
-        if (dedupe && type && title) {
-            const dedupeKey = `${type}::${title}`;
-            const existingId = this._dedupeMap.get(dedupeKey);
-            if (existingId && document.getElementById(existingId)) {
-                this.updatePromiseToast(existingId, { type, message, icon });
-                return existingId;
-            }
+    /* ---------- Timers ---------- */
+
+    const startTimer = t => {
+        clearTimeout(t.timer);
+        t.startedAt = Date.now();
+        if (t.closing || t.holds.size || !Number.isFinite(t.remaining)) return;
+        t.timer = setTimeout(() => {
+            run(t.options.onTimeout, t.node);
+            close(t);
+        }, Math.min(t.remaining, MAX_TIMEOUT));
+    };
+
+    const pause = (t, reason) => {
+        if (!t.holds.size) {
+            clearTimeout(t.timer);
+            t.remaining -= Date.now() - t.startedAt;
+        }
+        t.holds.add(reason);
+        t.node.classList.add('chirp-paused');
+    };
+
+    const resume = (t, reason) => {
+        if (!t.holds.delete(reason) || t.holds.size) return;
+        t.node.classList.remove('chirp-paused');
+        startTimer(t);
+    };
+
+    /* ---------- Focus ---------- */
+
+    // Keeps keyboard users in place when the toast holding focus goes away
+    const releaseFocus = t => {
+        const focused = document.activeElement;
+        if (!t.node.contains(focused)) return;
+        const next = focused.matches(':focus-visible')
+            && activeToasts().map(other => other.node.querySelector('button, a[href]')).find(Boolean);
+        (next || returnFocus)?.focus({ preventScroll: true });
+    };
+
+    /* ---------- Rendering ---------- */
+
+    const getRack = location => {
+        const position = POSITIONS.includes(location) ? location : POSITIONS[0];
+        const existing = toasters.get(position);
+        if (existing?.region.isConnected) return existing.rack;
+
+        const region = el('div', 'chirp-toaster', {
+            role: 'region',
+            'aria-label': `${chirp.options.labels.region} (${position.replace('-', ' ')})`,
+            'data-position': position,
+            popover: 'manual',
+        });
+        const rack = el('ol', 'chirp-rack');
+        region.appendChild(rack);
+        region.addEventListener('focusin', e => {
+            if (!e.relatedTarget?.closest?.('.chirp-toaster')) returnFocus = e.relatedTarget;
+        });
+        document.body.appendChild(region);
+        // The top layer keeps toasts above everything. Older browsers use the CSS z-index.
+        region.showPopover?.();
+        toasters.set(position, { region, rack });
+        return rack;
+    };
+
+    const renderButton = (t, button, className) => {
+        const node = el('button', `chirp-button ${className}`, { type: 'button' });
+        node.textContent = button.text;
+        node.addEventListener('click', e => {
+            e.stopPropagation();
+            if (t.closing) return;
+            run(button.onClick, e);
+            if (!button.keepOpen) close(t);
+        });
+        return node;
+    };
+
+    const setData = (node, name, value) => {
+        if (value) node.dataset[name] = value;
+        else delete node.dataset[name];
+    };
+
+    // Builds the toast's contents from its options, replacing whatever was there
+    const render = t => {
+        const { node, options } = t;
+        const { title, message, customHTML, type, theme, icon, customIcon, dismissable, primaryButton, secondaryButton } = options;
+        const focusedClass = node.contains(document.activeElement) ? document.activeElement.className : '';
+
+        const duration = Number(options.duration ?? chirp.options.toastLife);
+        t.duration = Number.isNaN(duration) ? Infinity : duration;
+
+        node.replaceChildren();
+        setData(node, 'type', type);
+        setData(node, 'theme', theme);
+        node.classList.toggle('chirp-dismissable', Boolean(dismissable));
+
+        const iconHTML = icon && (customIcon || ICONS[type]);
+        if (iconHTML) {
+            const wrap = el('div', 'chirp-icon', { 'aria-hidden': 'true' });
+            wrap.innerHTML = iconHTML;
+            node.appendChild(wrap);
         }
 
-        const rack = this.getRack(location, type);
-        const toaster = document.getElementById('chirpToaster');
-        const isTop = ['top-right', 'top-center', 'top-left'].some(c => toaster.className.includes(c));
-        const toastId = `chirpToast-${Date.now()}`;
-        const labelId = `${toastId}-label`;
-        const descId = `${toastId}-desc`;
-
-        if (this.currentToasts >= this.options.maxToasts) {
-            rack.removeChild(rack.firstChild);
+        const body = el('div', 'chirp-body');
+        const content = el('div', 'chirp-content', { id: `${t.id}-content` });
+        if (hasContent(title)) {
+            const titleNode = el('div', 'chirp-title');
+            titleNode.textContent = title;
+            content.appendChild(titleNode);
         }
-
-        const dismissHint = 'Press Enter or Escape to dismiss.';
-        const toastAttrs = {
-            role: type === 'error' ? 'alert' : 'status',
-            'aria-labelledby': labelId,
-        };
-
-        if (title && (message || customHTML)) toastAttrs['aria-describedby'] = descId;
-        if (dismissable) {
-            toastAttrs['tabindex'] = '0';
-            toastAttrs['aria-label'] = `${title || message || 'Notification'}. ${dismissHint}`;
+        if (hasContent(customHTML)) {
+            const htmlNode = el('div', 'chirp-message');
+            htmlNode.innerHTML = customHTML; // Documented as trusted HTML
+            content.appendChild(htmlNode);
         }
-
-        // Set --toast-life for the progress bar CSS animation
-        const toast = el('li', [
-            'chirptoast toast-enter',
-            isTop ? 'toastDown' : 'toastUp',
-            type,
-            theme,
-        ].filter(Boolean).join(' '), null, toastAttrs);
-
-        toast.id = toastId;
-        toast.style.setProperty('--toast-life', `${this.options.toastLife}ms`);
-        rack.appendChild(toast);
-
-        // Register in dedup map
-        if (dedupe && type && title) {
-            const dedupeKey = `${type}::${title}`;
-            this._dedupeMap.set(dedupeKey, toastId);
+        if (hasContent(message)) {
+            const messageNode = el('div', 'chirp-message');
+            messageNode.textContent = message;
+            content.appendChild(messageNode);
         }
+        body.appendChild(content);
 
-        // Icon
-        if (icon) {
-            toast.appendChild(el('div', 'icon', customIcon || ICONS[type] || ''));
-        }
-
-        // Content
-        const notif = el('div', 'notif');
-        const desc = el('div', 'desc');
-
-        if (title) {
-            desc.appendChild(el('div', 'title', title, { id: labelId }));
-        }
-
-        if (customHTML) {
-            desc.appendChild(el('div', 'message', customHTML, {
-                id: title ? descId : labelId,
-            }));
-        }
-
-        if (message) {
-            desc.appendChild(el('div', 'message', message, {
-                id: (!title && !customHTML) ? labelId : (title && !customHTML ? descId : `${toastId}-msg`),
-            }));
-        }
-
-        if (!title && !message && !customHTML) {
-            notif.id = labelId;
-        }
-
-        notif.appendChild(desc);
-
-        // Buttons
         if (primaryButton || secondaryButton) {
-            const btnWrap = el('div', 'toast-buttons');
-            for (const [btn, cls] of [[primaryButton, 'primary'], [secondaryButton, 'secondary']]) {
-                if (!btn) continue;
-                const b = el('button', `toast-button ${cls}`, btn.text, { type: 'button' });
-                b.onclick = e => { e.stopPropagation(); btn.onClick(e); };
-                btnWrap.appendChild(b);
-            }
-            notif.appendChild(btnWrap);
+            const buttons = el('div', 'chirp-buttons');
+            if (primaryButton) buttons.appendChild(renderButton(t, primaryButton, 'chirp-primary'));
+            if (secondaryButton) buttons.appendChild(renderButton(t, secondaryButton, 'chirp-secondary'));
+            body.appendChild(buttons);
         }
-
-        toast.appendChild(notif);
-
-        // Progress bar
-        if (progress) {
-            toast.classList.add('has-progress');
-            toast.appendChild(el('div', 'toast-progress', null, { 'aria-hidden': 'true' }));
-        }
-
-        // Events
-        if (typeof onClick === 'function') {
-            toast.addEventListener('click', e => { e.stopPropagation(); onClick(e); });
-        }
+        node.appendChild(body);
 
         if (dismissable) {
-            toast.classList.add('dismissable');
-            toast.addEventListener('click', () => this.despawnToast(toastId));
-            toast.addEventListener('keydown', e => {
-                if (e.key === 'Enter' || e.key === 'Escape') {
-                    e.preventDefault();
-                    this.despawnToast(toastId);
-                }
+            const closeButton = el('button', 'chirp-close', {
+                type: 'button',
+                'aria-label': chirp.options.labels.close,
+                'aria-describedby': content.id,
             });
+            closeButton.innerHTML = ICONS.close;
+            closeButton.addEventListener('click', e => {
+                e.stopPropagation();
+                close(t);
+            });
+            node.appendChild(closeButton);
         }
 
-        if (typeof onRender === 'function') onRender(toast);
-
-        // Global onToast callback
-        if (typeof this.options.onToast === 'function') this.options.onToast(toast);
-
-        // Timers
-        setTimeout(() => toast.classList.remove('toast-enter'), ANIM_DURATION);
-        setTimeout(() => {
-            if (typeof onTimeout === 'function') onTimeout(toast);
-            this.despawnToast(toastId);
-        }, this.options.toastLife);
-
-        return toastId;
-    },
-
-    despawnToast(toastId, onClosed) {
-        const toast = document.getElementById(toastId);
-        if (!toast) return;
-
-        // Clean up dedup map entry if present
-        for (const [key, id] of this._dedupeMap.entries()) {
-            if (id === toastId) { this._dedupeMap.delete(key); break; }
+        if (options.progress && Number.isFinite(t.duration)) {
+            const bar = el('div', 'chirp-progress', { 'aria-hidden': 'true' });
+            bar.style.animationDuration = `${t.duration}ms`;
+            node.appendChild(bar);
         }
 
-        toast.classList.add('toast-exit');
+        // Rebuilding drops focus, so put it back on the matching control
+        if (focusedClass) node.getElementsByClassName(focusedClass)[0]?.focus({ preventScroll: true });
+        if (!node.contains(document.activeElement)) resume(t, 'focus');
+        t.remaining = t.duration;
+    };
 
-        setTimeout(() => {
-            try {
-                toast.parentNode.removeChild(toast);
-                if (typeof onClosed === 'function') onClosed(toast);
+    /* ---------- Removal ---------- */
 
-                // Global onDespawn callback
-                if (typeof this.options.onDespawn === 'function') this.options.onDespawn(toast);
+    const beginClose = t => {
+        t.closing = true;
+        clearTimeout(t.timer);
+        releaseFocus(t);
+    };
 
-                if (this.currentToasts === 0) {
-                    const toaster = document.getElementById('chirpToaster');
-                    toaster?.parentNode.removeChild(toaster);
+    const remove = t => {
+        const region = t.node.closest('.chirp-toaster');
+        toasts.delete(t.id);
+        t.node.remove();
+        if (region && !region.querySelector('.chirptoast')) region.remove();
+        t.onClosed.forEach(callback => run(callback, t.node));
+        run(chirp.options.onDespawn, t.node);
+    };
+
+    const close = (t, onClosed) => {
+        if (onClosed) t.onClosed.push(onClosed);
+        if (t.closing) return;
+        beginClose(t);
+        t.node.classList.add('chirp-exit');
+        setTimeout(() => remove(t), EXIT_DURATION);
+    };
+
+    // Makes room for a new toast. Toasts that never expire are waiting on the
+    // user or a promise, so they're only evicted when nothing else is left.
+    const evictOldest = () => {
+        const limit = Math.max(1, chirp.options.maxToasts);
+        for (let active = activeToasts(); active.length >= limit; active = activeToasts()) {
+            const oldest = active.find(t => Number.isFinite(t.duration)) ?? active[0];
+            beginClose(oldest);
+            remove(oldest);
+        }
+    };
+
+    /* ---------- Public API ---------- */
+
+    const chirp = {
+        options: {
+            maxToasts: 5,
+            toastLife: 5000,
+            onToast: null, // Fired when any toast is created
+            onDespawn: null, // Fired when any toast is removed
+            labels: { // Text for assistive technology. Override to translate.
+                region: 'Notifications',
+                close: 'Close',
+                actions: 'Actions available',
+                cleared: 'All notifications cleared.',
+            },
+        },
+
+        get currentToasts() {
+            return activeToasts().length;
+        },
+
+        toast({ location, dedupe = false, onRender, ...options } = {}) {
+            const dedupeKey = dedupe ? JSON.stringify([options.type, options.title ?? options.message]) : null;
+            if (dedupeKey) {
+                const existing = activeToasts().find(t => t.dedupeKey === dedupeKey);
+                if (existing) {
+                    chirp.update(existing.id, options);
+                    return existing.id;
                 }
-            } catch { }
-        }, ANIM_DURATION);
-    },
+            }
 
-    clearAll() {
-        const rack = document.getElementById('chirpRack');
-        if (!rack) return;
-        [...rack.children].forEach(toast => this.despawnToast(toast.id));
-        this._dedupeMap.clear();
+            evictOldest();
 
-        const announcement = el('div', 'sr-only', 'All notifications cleared.', {
-            'aria-live': 'polite',
-            'aria-atomic': 'true',
-        });
-        document.body.appendChild(announcement);
-        setTimeout(() => announcement.remove(), 1000);
-    },
+            const id = `chirpToast-${++lastId}`;
+            const node = el('li', 'chirptoast', { id });
+            const t = { id, node, options, dedupeKey, holds: new Set(), onClosed: [], closing: false };
+            toasts.set(id, t);
 
-    promise({ promise, loadingMessage, successMessage, errorMessage, location, theme, progress = false }) {
-        const toastId = this.toast({
-            message: loadingMessage || 'Loading...',
-            location, theme, progress,
-            icon: true,
-            customIcon: ICONS.loading,
-            dismissable: false,
-        });
+            node.addEventListener('click', e => {
+                if (t.closing) return;
+                if (typeof t.options.onClick === 'function') {
+                    e.stopPropagation();
+                    run(t.options.onClick, e);
+                }
+                if (t.options.dismissable && !e.target.closest('a, button, input, select, textarea, label')) close(t);
+            });
+            node.addEventListener('keydown', e => {
+                if (e.key !== 'Escape' || !t.options.dismissable) return;
+                e.preventDefault();
+                e.stopPropagation();
+                close(t);
+            });
+            node.addEventListener('pointerenter', () => pause(t, 'hover'));
+            node.addEventListener('pointerleave', () => resume(t, 'hover'));
+            node.addEventListener('focusin', e => {
+                if (e.target.matches(':focus-visible')) pause(t, 'focus');
+            });
+            node.addEventListener('focusout', e => {
+                if (!node.contains(e.relatedTarget)) resume(t, 'focus');
+            });
 
-        return promise.then(
-            result => { this.updatePromiseToast(toastId, { type: 'success', message: successMessage || 'Operation successful', icon: true }); return result; },
-            error => { this.updatePromiseToast(toastId, { type: 'error', message: errorMessage || 'An error occurred', icon: true }); throw error; }
-        );
-    },
+            render(t);
+            getRack(location).appendChild(node);
+            announceToast(t);
+            startTimer(t);
 
-    updatePromiseToast(toastId, { type, message, icon }) {
-        const toast = document.getElementById(toastId);
-        if (!toast) return;
-        toast.className = toast.className.replace(/\b(success|error|warning|info)\b/g, '').trim();
-        toast.classList.add(type);
-        toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
-        const msgEl = toast.querySelector('.message');
-        const iconEl = toast.querySelector('.icon');
-        if (msgEl) msgEl.textContent = message;
-        if (iconEl && icon) iconEl.innerHTML = ICONS[type] || '';
-        clearTimeout(toast.timeoutId);
-        toast.timeoutId = setTimeout(() => this.despawnToast(toastId), this.options.toastLife);
-    },
-};
+            run(onRender, node);
+            run(chirp.options.onToast, node);
+            return id;
+        },
+
+        // Changes a visible toast and restarts its timer. Returns false if it's gone.
+        update(toastId, { location, dedupe, onRender, ...changes } = {}) {
+            const t = toasts.get(toastId);
+            if (!t || t.closing) return false;
+            Object.assign(t.options, changes);
+            render(t);
+            announceToast(t);
+            startTimer(t);
+            return true;
+        },
+
+        despawnToast(toastId, onClosed) {
+            const t = toasts.get(toastId);
+            if (t) close(t, onClosed);
+        },
+
+        clearAll() {
+            const active = activeToasts();
+            if (!active.length) return;
+            active.forEach(t => close(t));
+            announce(chirp.options.labels.cleared);
+        },
+
+        promise({ promise, loadingMessage, successMessage, errorMessage, location, theme, duration, dismissable = false, progress = false }) {
+            const toastId = chirp.toast({
+                message: loadingMessage || 'Loading...',
+                location,
+                theme,
+                icon: true,
+                customIcon: ICONS.loading,
+                duration: Infinity, // Stay until the promise settles
+            });
+
+            const settle = (type, message, fallback, value) => {
+                let text = message;
+                if (typeof message === 'function') {
+                    text = null;
+                    run(() => { text = message(value); });
+                }
+                chirp.update(toastId, {
+                    type, duration, dismissable, progress,
+                    message: text || fallback,
+                    customIcon: null,
+                });
+            };
+
+            return Promise.resolve(promise).then(
+                result => {
+                    settle('success', successMessage, 'Operation successful', result);
+                    return result;
+                },
+                error => {
+                    settle('error', errorMessage, 'An error occurred', error);
+                    throw error;
+                }
+            );
+        },
+    };
+
+    if (typeof module === 'object' && module.exports) module.exports = chirp;
+    else globalThis.chirp = chirp;
+})();
