@@ -31,7 +31,7 @@ header p {
 button.clear-all {
     background: none;
     border: 1px solid hsl(0, 0%, 80%);
-    color: #999;
+    color: #666;
     font-size: 12px;
     padding: 6px 14px;
     border-radius: 6px;
@@ -65,7 +65,7 @@ button.clear-all:hover {
     font-size: 0.85rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: #999;
+    color: #666;
     margin: 0 0 16px;
 }
 
@@ -144,9 +144,9 @@ footer {
     text-align: center;
     margin-top: 64px;
     font-size: 13px;
-    color: #aaa;
+    color: #666;
 }
 
 footer a {
-    color: #aaa;
+    color: inherit;
 }

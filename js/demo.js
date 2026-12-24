@@ -87,6 +87,7 @@ const showConfirmDelete = () => chirp.toast({
     message: 'This action cannot be undone.',
     type: 'error',
     icon: true,
+    duration: Infinity,
     primaryButton: {
         text: 'Delete',
         onClick: () => chirp.toast({ message: 'Item deleted.', type: 'success', icon: true, dismissable: true }),
@@ -106,10 +107,7 @@ const showUpdatePrompt = () => chirp.toast({
         text: 'Install now',
         onClick: () => chirp.toast({ message: 'Installing...', type: 'info', icon: true, dismissable: true }),
     },
-    secondaryButton: {
-        text: 'Later',
-        onClick: () => { },
-    },
+    secondaryButton: { text: 'Later' },
 });
 
 // Promise
@@ -122,12 +120,12 @@ const showPromiseResolve = () => chirp.promise({
 });
 
 const showPromiseReject = () => chirp.promise({
-    promise: new Promise((_, rej) => setTimeout(rej, 2000)),
+    promise: new Promise((_, rej) => setTimeout(() => rej(new Error('server unavailable')), 2000)),
     loadingMessage: 'Connecting...',
     successMessage: 'Connected!',
-    errorMessage: 'Connection failed.',
+    errorMessage: (error) => `Connection failed: ${error.message}.`,
     location: 'top-right',
-});
+}).catch(() => { }); // chirp.promise() still rejects, so handle it
 
 // Custom
 const showCustomIcon = () => chirp.toast({
@@ -169,6 +167,30 @@ const showDedupe = () => chirp.toast({
     dismissable: true,
     dedupe: true,
 });
+
+// Duration
+const showPersistent = () => chirp.toast({
+    title: 'Still here',
+    message: 'This toast stays until you close it.',
+    type: 'info',
+    icon: true,
+    dismissable: true,
+    duration: Infinity,
+});
+
+// Update
+const showUpdate = () => {
+    const id = chirp.toast({ title: 'Uploading', message: '0%', type: 'info', icon: true, duration: Infinity });
+    let percent = 0;
+    const timer = setInterval(() => {
+        percent += 25;
+        const done = percent >= 100;
+        const open = chirp.update(id, done
+            ? { title: 'Uploaded', message: 'Your file is ready.', type: 'success', dismissable: true, duration: 5000 }
+            : { message: `${percent}%` });
+        if (done || !open) clearInterval(timer);
+    }, 600);
+};
 
 // Global callbacks
 const enableGlobalCallbacks = () => {

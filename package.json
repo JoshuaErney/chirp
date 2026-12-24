@@ -1,0 +1,53 @@
+{
+  "name": "chirp",
+  "version": "3.0.0",
+  "private": true,
+  "description": "A lightweight, dependency-free toast notification library.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JoshuaErney/chirp.git"
+  },
+  "main": "./js/chirp.js",
+  "module": "./dist/chirp.mjs",
+  "types": "./js/chirp.d.ts",
+  "style": "./css/chirp.css",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./js/chirp.d.mts",
+        "default": "./dist/chirp.mjs"
+      },
+      "require": {
+        "types": "./js/chirp.d.ts",
+        "default": "./js/chirp.js"
+      }
+    },
+    "./chirp.css": "./css/chirp.css"
+  },
+  "files": [
+    "CHANGELOG.md",
+    "css/chirp.css",
+    "dist",
+    "js/chirp.d.mts",
+    "js/chirp.d.ts",
+    "js/chirp.js"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "scripts": {
+    "build": "npm run build:js && npm run build:esm && npm run build:css",
+    "build:js": "esbuild js/chirp.js --minify --target=es2020 --outfile=dist/chirp.min.js",
+    "build:esm": "esbuild js/chirp.js --bundle --minify --format=esm --target=es2020 --outfile=dist/chirp.mjs",
+    "build:css": "esbuild css/chirp.css --minify --outfile=dist/chirp.min.css",
+    "typecheck": "tsc --noEmit --strict --module nodenext tests/types.mts",
+    "test": "playwright test",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}
