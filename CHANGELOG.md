@@ -20,7 +20,7 @@ Versions 1.0.0 and 2.0.0 were releases of [Butterup](https://github.com/dgtlss/b
 chirp.options.closeOnButtonClick = false;
 ```
 
-**CSS class names changed.** Classes now start with `chirp-` so they don't clash with your page or with Tailwind. Types, themes and positions are data attributes. See the [table of old and new names](readme.md#upgrading-to-30).
+**CSS class names changed.** Classes now start with `chirp-` so they don't clash with your page or with Tailwind. Types, themes and positions are data attributes. See [renamed classes](#renamed-classes).
 
 **`maxToasts` removes toasts that never expire last.** The oldest toast that would expire on its own is removed first. This stops a pending promise toast from being pushed out before its result is shown.
 
@@ -29,6 +29,30 @@ Smaller changes to check for:
 - Each position has its own stack, so a new toast no longer moves the open ones.
 - Dismissable toasts have a close button. The toast itself is no longer focusable, so `Enter` works on the focused button instead of dismissing the toast.
 - The internal `chirp.getRack()`, `chirp.updatePromiseToast()` and `chirp._dedupeMap` are gone. Use `chirp.update()` to change an open toast.
+
+### Renamed classes
+
+| Before 3.0                                         | 3.0                                                  |
+| -------------------------------------------------- | ---------------------------------------------------- |
+| `.chirptoast`                                      | `.chirptoast` (unchanged)                            |
+| `.chirptoast.success`, `.error`, `.warning`, `.info` | `.chirptoast[data-type="success"]`, and so on      |
+| `.chirptoast.glass`, `.brutalist`                  | `.chirptoast[data-theme="glass"]`, and so on         |
+| `.chirptoast.dismissable`                          | `.chirptoast.chirp-dismissable`                      |
+| `#chirpToaster`, `.toaster`                        | `.chirp-toaster`                                     |
+| `.toaster.top-right`, and so on                    | `.chirp-toaster[data-position="top-right"]`          |
+| `#chirpRack`, `.rack`                              | `.chirp-rack`                                        |
+| `.icon`                                            | `.chirp-icon`                                        |
+| `.notif`                                           | `.chirp-body`                                        |
+| `.desc`                                            | `.chirp-content`                                     |
+| `.title`, `.message`                               | `.chirp-title`, `.chirp-message`                     |
+| `.toast-buttons`, `.toast-button`                  | `.chirp-buttons`, `.chirp-button`                    |
+| `.toast-button.primary`, `.secondary`              | `.chirp-button.chirp-primary`, `.chirp-secondary`    |
+| `.toast-progress`                                  | `.chirp-progress`                                    |
+| `.toast-exit`                                      | `.chirp-exit`                                        |
+| `.animate-spin`, `.sr-only`                        | `.chirp-spinner`, `.chirp-sr-only`                   |
+| `.upperstack`, `.lowerstack`, `.fadeOutToast`, `.toast-enter`, `.toastDown`, `.toastUp`, `.has-progress` | Removed |
+
+If you only changed colours, the [`--chirp-*` properties](readme.md#styling) are usually simpler than new selectors.
 
 ### Added
 
