@@ -12,7 +12,7 @@ declare namespace chirp {
     interface ToastButton {
         text: string;
         onClick?: (event: MouseEvent) => void;
-        /** Leave the toast open after a click. Default: false. */
+        /** Leave the toast open after a click. Overrides `chirp.options.closeOnButtonClick`. */
         keepOpen?: boolean;
     }
 
@@ -63,6 +63,8 @@ declare namespace chirp {
     interface GlobalOptions {
         maxToasts: number;
         toastLife: number;
+        /** Whether clicking a toast button closes the toast. Default: true. */
+        closeOnButtonClick: boolean;
         onToast: ((toast: HTMLLIElement) => void) | null;
         onDespawn: ((toast: HTMLLIElement) => void) | null;
         labels: {

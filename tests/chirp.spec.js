@@ -27,6 +27,19 @@ test.describe('content', () => {
         expect(await page.evaluate(() => window.hacked)).toBeUndefined();
     });
 
+    test('text that looks like HTML logs one warning per field', async ({ page }) => {
+        const warnings = [];
+        page.on('console', message => message.type() === 'warning' && warnings.push(message.text()));
+        await load(page);
+        await show(page, { title: 'if a < b && c > d', message: 'Tom & Jerry <3', customHTML: '<b>fine</b>' });
+        expect(warnings).toEqual([]);
+        await show(page, { message: '<b>Bold</b>' });
+        await show(page, { message: 'Tom &amp; Jerry', primaryButton: { text: '<i>Go</i>' } });
+        expect(warnings).toHaveLength(2);
+        expect(warnings[0]).toContain('"message" looks like HTML');
+        expect(warnings[1]).toContain('"button text" looks like HTML');
+    });
+
     test('customHTML is rendered as HTML', async ({ page }) => {
         await load(page);
         await showForever(page, { customHTML: '<strong>Bold</strong>' });
@@ -192,6 +205,17 @@ test.describe('interaction', () => {
         await showForever(page, { message: 'Hi', primaryButton: { text: 'Stay', keepOpen: true }, secondaryButton: { text: 'Leave' } });
         await page.getByRole('button', { name: 'Stay' }).click();
         await page.waitForTimeout(400);
+        await expect(toasts(page)).toHaveCount(1);
+        await page.getByRole('button', { name: 'Leave' }).click();
+        await expect(toasts(page)).toHaveCount(0);
+    });
+
+    test('closeOnButtonClick: false keeps toasts open unless a button sets keepOpen: false', async ({ page }) => {
+        await load(page);
+        await page.evaluate(() => { chirp.options.closeOnButtonClick = false; });
+        await showForever(page, { message: 'Hi', primaryButton: { text: 'Stay' }, secondaryButton: { text: 'Leave', keepOpen: false } });
+        await page.getByRole('button', { name: 'Stay' }).click();
+        await expect(page.locator('.chirp-exit')).toHaveCount(0);
         await expect(toasts(page)).toHaveCount(1);
         await page.getByRole('button', { name: 'Leave' }).click();
         await expect(toasts(page)).toHaveCount(0);

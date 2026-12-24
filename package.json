@@ -1,6 +1,6 @@
 {
   "name": "chirp",
-  "version": "1.0.0",
+  "version": "3.0.0",
   "private": true,
   "description": "A lightweight, dependency-free toast notification library.",
   "license": "MIT",
@@ -26,6 +26,7 @@
     "./chirp.css": "./css/chirp.css"
   },
   "files": [
+    "CHANGELOG.md",
     "css/chirp.css",
     "dist",
     "js/chirp.d.mts",

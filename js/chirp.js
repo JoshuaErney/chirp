@@ -43,6 +43,15 @@
         }
     };
 
+    // Versions before 3.0 parsed these fields as HTML, so point upgraders to customHTML
+    const warnedFields = new Set();
+    const setText = (node, text, field) => {
+        node.textContent = text;
+        if (warnedFields.has(field) || !/<\/?[a-z][^>]*>|&(#\d+|[a-z]+);/i.test(text)) return;
+        warnedFields.add(field);
+        console.warn(`Chirp: "${field}" looks like HTML, but it is shown as plain text. Use "customHTML" for trusted HTML.`);
+    };
+
     const activeToasts = () => [...toasts.values()].filter(t => !t.closing && t.node.isConnected);
 
     /* ---------- Screen reader announcements ---------- */
@@ -143,12 +152,12 @@
 
     const renderButton = (t, button, className) => {
         const node = el('button', `chirp-button ${className}`, { type: 'button' });
-        node.textContent = button.text;
+        setText(node, button.text, 'button text');
         node.addEventListener('click', e => {
             e.stopPropagation();
             if (t.closing) return;
             run(button.onClick, e);
-            if (!button.keepOpen) close(t);
+            if (!(button.keepOpen ?? !chirp.options.closeOnButtonClick)) close(t);
         });
         return node;
     };
@@ -183,7 +192,7 @@
         const content = el('div', 'chirp-content', { id: `${t.id}-content` });
         if (hasContent(title)) {
             const titleNode = el('div', 'chirp-title');
-            titleNode.textContent = title;
+            setText(titleNode, title, 'title');
             content.appendChild(titleNode);
         }
         if (hasContent(customHTML)) {
@@ -193,7 +202,7 @@
         }
         if (hasContent(message)) {
             const messageNode = el('div', 'chirp-message');
-            messageNode.textContent = message;
+            setText(messageNode, message, 'message');
             content.appendChild(messageNode);
         }
         body.appendChild(content);
@@ -274,6 +283,7 @@
         options: {
             maxToasts: 5,
             toastLife: 5000,
+            closeOnButtonClick: true, // Each button's keepOpen overrides this
             onToast: null, // Fired when any toast is created
             onDespawn: null, // Fired when any toast is removed
             labels: { // Text for assistive technology. Override to translate.

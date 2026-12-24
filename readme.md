@@ -1,6 +1,6 @@
 # 🐦 Chirp
 
-##### Last Updated: 12/23/2026
+##### Last Updated: 12/24/2026
 
 A lightweight, dependency-free toast notification library built with vanilla JS and modern CSS. Forked from [Butterup](https://github.com/dgtlss/butterup) and rebuilt for simplicity, accessibility, and modern browser standards.
 
@@ -92,7 +92,7 @@ chirp.toast({
 
 Returns the `toastId` string, which can be passed to `chirp.update()` and `chirp.despawnToast()`.
 
-Clicking a button closes the toast unless you set `keepOpen: true`. Timers pause while a toast is hovered or has keyboard focus.
+Clicking a button closes the toast unless you set `keepOpen: true`. To leave toasts open by default, set `chirp.options.closeOnButtonClick = false`. Timers pause while a toast is hovered or has keyboard focus.
 
 > **Security:** `customHTML` and `customIcon` are inserted as raw HTML. Never pass user input to them. `title`, `message` and button text are always safe.
 
@@ -165,6 +165,7 @@ chirp.promise({
 ```js
 chirp.options.maxToasts = 5; // Max toasts open at once, across all positions (default: 5)
 chirp.options.toastLife = 5000; // Auto-dismiss duration in ms (default: 5000)
+chirp.options.closeOnButtonClick = true; // Close a toast when one of its buttons is clicked (default: true)
 chirp.options.onToast = null; // Fired when any toast is created
 chirp.options.onDespawn = null; // Fired when any toast is removed
 chirp.options.labels.close = "Close"; // Screen reader text. Also: region, actions, cleared
@@ -192,6 +193,34 @@ Colours are CSS custom properties, so you can restyle toasts without fighting th
 ```
 
 See the top of `chirp.css` for the full list. Load your styles after `chirp.css`.
+
+---
+
+## Upgrading to 3.0
+
+See the [changelog](CHANGELOG.md#upgrading) for everything that changed. If you wrote CSS against the old class names, update your selectors:
+
+| Before 3.0                                         | 3.0                                                  |
+| -------------------------------------------------- | ---------------------------------------------------- |
+| `.chirptoast`                                      | `.chirptoast` (unchanged)                            |
+| `.chirptoast.success`, `.error`, `.warning`, `.info` | `.chirptoast[data-type="success"]`, and so on      |
+| `.chirptoast.glass`, `.brutalist`                  | `.chirptoast[data-theme="glass"]`, and so on         |
+| `.chirptoast.dismissable`                          | `.chirptoast.chirp-dismissable`                      |
+| `#chirpToaster`, `.toaster`                        | `.chirp-toaster`                                     |
+| `.toaster.top-right`, and so on                    | `.chirp-toaster[data-position="top-right"]`          |
+| `#chirpRack`, `.rack`                              | `.chirp-rack`                                        |
+| `.icon`                                            | `.chirp-icon`                                        |
+| `.notif`                                           | `.chirp-body`                                        |
+| `.desc`                                            | `.chirp-content`                                     |
+| `.title`, `.message`                               | `.chirp-title`, `.chirp-message`                     |
+| `.toast-buttons`, `.toast-button`                  | `.chirp-buttons`, `.chirp-button`                    |
+| `.toast-button.primary`, `.secondary`              | `.chirp-button.chirp-primary`, `.chirp-secondary`    |
+| `.toast-progress`                                  | `.chirp-progress`                                    |
+| `.toast-exit`                                      | `.chirp-exit`                                        |
+| `.animate-spin`, `.sr-only`                        | `.chirp-spinner`, `.chirp-sr-only`                   |
+| `.upperstack`, `.lowerstack`, `.fadeOutToast`, `.toast-enter`, `.toastDown`, `.toastUp`, `.has-progress` | Removed |
+
+If you only changed colours, the `--chirp-*` properties above are usually simpler than new selectors.
 
 ---
 
