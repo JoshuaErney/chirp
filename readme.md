@@ -20,34 +20,22 @@ A lightweight, dependency-free toast notification library built with vanilla JS 
 - Multiple themes: `glass`, `brutalist`
 - Promise-based toasts for async workflows
 - Update any open toast in place with `chirp.update()`
-- TypeScript definitions included
 - Configurable position, icons, buttons, and callbacks
 
 ---
 
 ## Installation
 
-**Manual** Download `chirp.js` and `chirp.css` from this repo and reference them in your HTML.
+Download `chirp.min.js` and `chirp.min.css` from the [latest release](https://github.com/JoshuaErney/chirp/releases/latest) and reference them in your HTML. There's nothing to install or build.
 
 ```html
 <link
 	rel="stylesheet"
-	href="chirp.css" />
-<script src="chirp.js"></script>
+	href="chirp.min.css" />
+<script src="chirp.min.js"></script>
 ```
 
-**Build** Chirp isn't on npm yet. To get minified files and an ES module, clone the repo and run:
-
-```sh
-npm install
-npm run build
-```
-
-This writes `chirp.min.js`, `chirp.min.css` and `chirp.mjs` to `dist/`:
-
-```js
-import chirp from "./dist/chirp.mjs";
-```
+To read or change the code, use `js/chirp.js` and `css/chirp.css` from this repo instead.
 
 ---
 
@@ -339,10 +327,9 @@ MIT — free to use in personal and commercial projects. See [LICENSE](LICENSE).
 
 Fork the repo, make your changes, and open a pull request. Bug fixes and improvements are welcome.
 
-```sh
-npm install
-npx playwright install chromium
-npm run build
-npm run typecheck
-npm test
-```
+Chirp is plain HTML, CSS and JavaScript. Open `index.html` in a browser to try your changes.
+
+| File                                       | What it is           |
+| ------------------------------------------ | -------------------- |
+| `js/chirp.js`, `css/chirp.css`             | The library          |
+| `index.html`, `js/demo.js`, `css/style.css` | The demo page       |
