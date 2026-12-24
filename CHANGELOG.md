@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Removed
+
+- The npm package files, TypeScript definitions, tests and CI workflow, to keep Chirp a plain HTML, CSS and JavaScript project. The library behaves the same in the browser. The removed files are still available in the `v3.0.0` tag.
+
 ## 3.0.0 (2026-12-24)
 
 Versions 1.0.0 and 2.0.0 were releases of [Butterup](https://github.com/dgtlss/butterup), which Chirp is forked from.

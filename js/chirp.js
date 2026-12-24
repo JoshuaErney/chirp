@@ -407,6 +407,5 @@
         },
     };
 
-    if (typeof module === 'object' && module.exports) module.exports = chirp;
-    else globalThis.chirp = chirp;
+    window.chirp = chirp;
 })();
